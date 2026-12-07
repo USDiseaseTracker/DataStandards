@@ -27,9 +27,12 @@ The R code takes an input file, modifies field names, cleans the data, and expor
   - **default tab:** Fill in the column,  input, with the necessary information. Use the column, description_of_USDTField, to identify the appropriate value.
 
 ##### 2. Download and install R Studio
-   RStudio https://posit.co/downloads
+   [RStudio](https://posit.co/downloads) :
    Check with your agency if this is available through a localized software center
 
 ##### 3. Open up USDT_File_Cleaning.R
 
    Once RStudio is installed, open up the file and run the first line of code "install.packages("tidyverse", "svDialogs", "readr", "MMWRweek","lubridate", "readxl","plyr","dplyr", "sqldf")" This will install all required libraries that will allow the R code to run appropriately.
+
+## API Push Automation
+- [API Push Instructions](https://github.com/USDiseaseTracker/USDiseaseTracker-API)
