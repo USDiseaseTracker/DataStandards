@@ -5,8 +5,13 @@ permalink: /docs/data-technical-specs/
 
 # Data Technical Specifications
 
-??? info "**Version 2.0.4** (updated 2026-11-06)"
+??? info "**Version 2.0.5** (updated 2026-12-08)"
 
+    - Corrected the MMWR week-to-month crosswalk: 2025 MMWR week 18 (April 27 to May 3) is now assigned to April, not May
+    - Extended the MMWR week-to-month crosswalk through MMWR year 2028 and documented the majority-of-days rule used to assign weeks to months
+    - Added Python and R scripts to build and check the crosswalk, and R functions to convert dates or MMWR weeks to MMWR months
+
+    (Version 2.0.4)
     - Clarified required age-group, sub-jurisdiction, and meningococcal serogroup stratifications, including count consistency and reporting counts as `unspecified` when needed
     - Clarified geographic unit rules, including `geo_unit = "NA"` for international residents only, and expanded disease subtype guidance and valid meningococcal serogroups
 
@@ -94,7 +99,7 @@ The following table provides a comprehensive overview of all data fields require
 
 **Key Notes:**
 
-- **Report Period:** Use [MMWR week boundaries](https://ndc.services.cdc.gov/wp-content/uploads/MMWR-Week-Log-2025-2026.pdf) for weekly reporting
+- **Report Period:** Use [MMWR week boundaries](https://ndc.services.cdc.gov/wp-content/uploads/MMWR-Week-Log-2025-2026.pdf) for weekly reporting; the [MMWR week-to-month crosswalk](https://github.com/USDiseaseTracker/DataStandards/blob/main/examples-and-templates/MMWR_week_to_month_crosswalk.csv) lists the start and end dates of every MMWR week for 2025–2028
 - **Disease-Specific Rules:** Measles, Hepatitis A, Perinatal Hepatitis B, and Influenza-Associated Pediatric Mortality use `confirmed` only; Pertussis, Meningococcus, Acute Hepatitis B, Mumps, Mpox, and Varicella use `confirmed and probable`
 - **Geographic Units:** Use standard two-letter abbreviations (AL, AK, ..., WY, DC, PR, etc.); for international residents use `geo_name = "international resident"` and `geo_unit = "NA"`; `geo_unit = "NA"` can only be used when reporting international residents; for suppressed small counts use `geo_name = "unspecified"`
 - **Age Groups:** Age groups are submitted at jurisdiction level only (not sub-jurisdiction); use `age_group = "total"` for non-age stratifications.
@@ -126,7 +131,7 @@ Only include rows with non-zero counts. The system will automatically infer zero
 
 **Notes:**
 
-- Use [MMWR week boundaries](https://ndc.services.cdc.gov/wp-content/uploads/MMWR-Week-Log-2025-2026.pdf) for weekly reporting
+- Use [MMWR week boundaries](https://ndc.services.cdc.gov/wp-content/uploads/MMWR-Week-Log-2025-2026.pdf) for weekly reporting; the [MMWR week-to-month crosswalk](https://github.com/USDiseaseTracker/DataStandards/blob/main/examples-and-templates/MMWR_week_to_month_crosswalk.csv) lists the start and end dates of every MMWR week for 2025–2028
 - Provide metadata describing custom date hierarchies if not using CCCD
 
 <br>
@@ -322,6 +327,7 @@ Jurisdictions should provide accompanying metadata using the [Jurisdiction Repor
 
 | Version | Date | Changes |
 |---------|------|---------|
+| 2.0.5 | 2026-12-08 | Corrected 2025 MMWR week 18 to April in the MMWR week-to-month crosswalk, extended the crosswalk through 2028, documented the week-to-month rule, and added Python/R build scripts and R conversion functions |
 | 2.0.4 | 2026-11-06 | Clarified required data stratifications and count handling, geographic unit rules, and disease subtype guidance |
 | 2.0.3 | 2026-10-06 | Removed the jurisdiction geography CSV example as part of the transition to a single jurisdiction metadata file in YAML format |
 | 2.0.2 | 2026-08-04 | Updated repository/site references and links to use the DataStandards GitHub Pages path and renamed `USDiseaseTracker-Docs` references to US Disease Tracker Data Standards |
@@ -341,6 +347,7 @@ Jurisdictions should provide accompanying metadata using the [Jurisdiction Repor
 - [CSTE CCCD Guidelines](https://cdn.ymaws.com/www.cste.org/resource/resmgr/2015weston/DSWG_BestPracticeGuidelines_.pdf)
 - [CSTE Residency Guidelines](https://learn.cste.org/images/dH42Qhmof6nEbdvwIIL6F4zvNjU1NzA0MjAxMTUy/Course_Content/Case_based_Surveillance_for_Syphilis/CSTE_Revised_Guidelines_for_Determining_Residency_for_Disease_Reporting_Purposes.pdf)
 - [MMWR Week Calendar](https://health.maryland.gov/phpa/OIDEOR/CIDSOR/NEDSS/MMWR_Calendar.pdf)
+- [MMWR Week-to-Month Crosswalk](https://github.com/USDiseaseTracker/DataStandards/blob/main/examples-and-templates/MMWR_week_to_month_crosswalk.csv) - MMWR week dates and month assignments, 2025–2028
 <br>
 <br>
 

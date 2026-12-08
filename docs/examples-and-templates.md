@@ -114,6 +114,12 @@ The data dictionary includes:
 
 ### MMWR Week Crosswalk
 
+!!! note "Updated in Version 2.0.5 (2026-12-08)"
+
+    - 2025 MMWR week 18 (April 27 to May 3) is now assigned to **April**; it was listed as May. Re-derive any April or May 2025 monthly totals built from an earlier copy of this file.
+    - The crosswalk now covers MMWR years 2025 through 2028.
+    - New: the week-to-month rule is documented below, with Python and R build scripts and R functions for converting dates or MMWR weeks to MMWR months.
+
 A reference table mapping MMWR weeks to calendar months:
 
 **📄 [MMWR_week_to_month_crosswalk.csv](https://github.com/USDiseaseTracker/DataStandards/blob/main/examples-and-templates/MMWR_week_to_month_crosswalk.csv)**
