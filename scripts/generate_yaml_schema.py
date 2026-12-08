@@ -9,6 +9,7 @@ time units, confirmation statuses, and subtype rules). Both sources are
 combined to produce the YAML Schema.
 """
 
+import re
 import csv
 import sys
 from pathlib import Path
@@ -34,6 +35,7 @@ def read_disease_metadata(csv_path: Path) -> list[dict]:
         'confirmation_status',
         'disease_subtype',
         'age_group',
+        'date_type',
         'aggregation_agegroups',
         'aggregations_diseasesubtype',
     }
@@ -77,6 +79,7 @@ def read_disease_metadata(csv_path: Path) -> list[dict]:
                 else 'total'
             )
             age_groups = [a.strip() for a in age_groups_raw.split(',') if a.strip()]
+            date_types = [t.strip() for t in _clean_required(row, 'date_type', row_number).split(',') if t.strip()]
             def _parse_bool_flag(column: str, default: str) -> str:
                 raw = row.get(column, default)
                 normalized = raw.strip().upper() if isinstance(raw, str) else default
@@ -95,6 +98,7 @@ def read_disease_metadata(csv_path: Path) -> list[dict]:
                 'confirmation_status': _clean_required(row, 'confirmation_status', row_number),
                 'disease_subtype': subtypes,
                 'age_group': age_groups,
+                'date_type': date_types,
                 'aggregation_agegroups': _parse_bool_flag('aggregation_agegroups', 'TRUE'),
                 'aggregations_diseasesubtype': _parse_bool_flag('aggregations_diseasesubtype', 'FALSE'),
             })
@@ -110,6 +114,22 @@ def _unique_ordered(values: list) -> list:
             seen.add(v)
             result.append(v)
     return result
+
+
+def _sort_age_groups(values: list) -> list:
+    """Order age groups youngest first (by lower then upper bound), then total, unknown, unspecified."""
+    special = ['total', 'unknown', 'unspecified']
+
+    def bounds(value: str) -> tuple:
+        numbers = [int(n) for n in re.findall(r'\d+', value)]
+        if value.startswith('<'):
+            return (0, numbers[0])
+        if value.startswith('>='):
+            return (numbers[0], float('inf'))
+        return (numbers[0], numbers[-1])
+
+    ranges = sorted((v for v in values if v not in special), key=bounds)
+    return ranges + [v for v in special if v in values]
 
 
 def generate_schema():
@@ -149,10 +169,11 @@ def generate_schema():
         "description": "Date of report period end (YYYY-MM-DD)"
     }
 
-    # date_type — from Pydantic model
+    # date_type — union of all date types in disease_metadata.csv; valid values are
+    # disease-specific (see allOf)
     properties["date_type"] = {
         "type": "string",
-        "enum": get_enum_values(fields["date_type"]),
+        "enum": _unique_ordered([t for d in diseases for t in d['date_type']]),
         "description": "Calculated Case Counting Date (cccd) or jurisdiction-defined date hierarchy. Details of jurisdiction date hierarchy should be provided in metadata."
     }
 
@@ -202,10 +223,11 @@ def generate_schema():
         "description": "Geographic unit"
     }
 
-    # age_group — from Pydantic model
+    # age_group — union of all age groups in disease_metadata.csv; valid values are
+    # disease-specific (see allOf)
     properties["age_group"] = {
         "type": "string",
-        "enum": get_enum_values(fields["age_group"]),
+        "enum": _sort_age_groups(_unique_ordered([a for d in diseases for a in d['age_group']])),
         "description": "Standardized age group"
     }
 
@@ -284,6 +306,20 @@ def generate_schema():
                 "properties": {
                     "disease_name": {"const": d['disease']},
                     "age_group": {"enum": d['age_group']}
+                }
+            }
+            for d in diseases
+        ]
+    })
+
+    # Validation 4b: each disease_name must pair with its allowed date_type values
+    # Generated from disease_metadata.csv
+    all_of.append({
+        "oneOf": [
+            {
+                "properties": {
+                    "disease_name": {"const": d['disease']},
+                    "date_type": {"enum": d['date_type']}
                 }
             }
             for d in diseases
