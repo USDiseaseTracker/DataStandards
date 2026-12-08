@@ -201,7 +201,7 @@ Cases should be classified in time according to a hierarchical date algorithm.
 
 ### Geographic Assignment
 
-Cases should be included in aggregated counts according to their **place of residence**, in accordance with standard epidemiologic practice in the US (see [CSTE Position Statement 11-SI-04](https://learn.cste.org/images/dH42Qhmof6nEbdvwIIL6F4zvNjU1NzA0MjAxMTUy/Course_Content/Case_based_Surveillance_for_Syphilis/CSTE_Revised_Guidelines_for_Determining_Residency_for_Disease_Reporting_Purposes.pdf)).
+Cases should be included in aggregated counts according to their **place of residence**, in accordance with standard epidemiologic practice in the US (see [CSTE Position Statement 11-SI-04](https://cdn.ymaws.com/www.cste.org/resource/resmgr/PS/11-SI-04.pdf)).
 
 #### Sub-jurisdiction Reporting
 

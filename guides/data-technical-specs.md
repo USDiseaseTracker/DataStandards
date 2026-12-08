@@ -45,7 +45,7 @@ This document provides the complete technical specifications for disease trackin
 ### Contents
 
 - [Data Structure](#data-structure) - Field summary and data organization requirements
-- [Field Specifications](#field-specifications) - Detailed specifications for all required and optional fields
+- [Field Specifications](#fields-specifications) - Detailed specifications for all required and optional fields
 - [Validation](#validation) - Data validation requirements
 - [Example Data](#example-data) - Sample files and templates
 - [Metadata Requirements](#metadata-requirements) - Required accompanying metadata
@@ -345,7 +345,7 @@ Jurisdictions should provide accompanying metadata using the [Jurisdiction Repor
 - [Data dictionary (CSV)](https://github.com/USDiseaseTracker/DataStandards/blob/main/examples-and-templates/disease_tracking_data_dictionary.csv) - Reference table of all fields and valid values
 - [Validation Rules](validation.md) - Complete validation requirements
 - [CSTE CCCD Guidelines](https://cdn.ymaws.com/www.cste.org/resource/resmgr/2015weston/DSWG_BestPracticeGuidelines_.pdf)
-- [CSTE Residency Guidelines](https://learn.cste.org/images/dH42Qhmof6nEbdvwIIL6F4zvNjU1NzA0MjAxMTUy/Course_Content/Case_based_Surveillance_for_Syphilis/CSTE_Revised_Guidelines_for_Determining_Residency_for_Disease_Reporting_Purposes.pdf)
+- [CSTE Residency Guidelines](https://cdn.ymaws.com/www.cste.org/resource/resmgr/PS/11-SI-04.pdf)
 - [MMWR Week Calendar](https://health.maryland.gov/phpa/OIDEOR/CIDSOR/NEDSS/MMWR_Calendar.pdf)
 - [MMWR Week-to-Month Crosswalk](https://github.com/USDiseaseTracker/DataStandards/blob/main/examples-and-templates/MMWR_week_to_month_crosswalk.csv) - MMWR week dates and month assignments, 2025–2028
 <br>

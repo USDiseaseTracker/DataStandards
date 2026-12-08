@@ -71,7 +71,7 @@ Validation errors will be reported back to submitters with specific error descri
 - `outcome` must be one of: `cases`
 - `confirmation_status` must be `confirmed` or `confirmed and probable`
 - `age_group` must be one of the recognized age group values (see [Valid Age Groups by Condition](data-technical-specs.md#demographic-fields))
-- `disease_subtype` must be a valid value for the submitted `disease_name` (see [Valid Subtypes by Condition](data-technical-specs.md#disease-specific-fields))
+- `disease_subtype` must be a valid value for the submitted `disease_name` (see [Valid Subtypes by Condition](data-technical-specs.md#valid-subtypes-by-condition))
 
 ### Logical Validation
 
