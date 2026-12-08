@@ -125,6 +125,7 @@ items:
       type: string
       enum:
       - <1 y
+      - <2 y
       - 1-4 y
       - 5-11 y
       - 12-18 y

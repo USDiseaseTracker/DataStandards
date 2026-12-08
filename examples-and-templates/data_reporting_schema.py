@@ -61,6 +61,23 @@ DISEASES_WITH_SUBTYPE_BREAKDOWN: set[str] = {
 }
 
 
+def _load_mmwr_weeks() -> dict[tuple[date, date], tuple[int, int]]:
+    """Load the MMWR week-to-month crosswalk: (start, end) -> (mmwr_year, mmwr_week)."""
+    csv_path = _Path(__file__).parent / 'MMWR_week_to_month_crosswalk.csv'
+    weeks = {}
+    with open(csv_path, newline='', encoding='utf-8') as f:
+        for row in _csv.DictReader(f):
+            start = date.fromisoformat(row['start'].strip())
+            end = date.fromisoformat(row['end'].strip())
+            weeks[(start, end)] = (int(row['mmwr_year']), int(row['mmwr_week']))
+    return weeks
+
+
+# MMWR weeks from MMWR_week_to_month_crosswalk.csv; weekly rows must match one of these.
+MMWR_WEEKS: dict[tuple[date, date], tuple[int, int]] = _load_mmwr_weeks()
+MMWR_WEEKS_RANGE: tuple[date, date] = (min(s for s, _ in MMWR_WEEKS), max(e for _, e in MMWR_WEEKS))
+
+
 """
 # add new states here as needed. only states present in this dictionary
 # will have their geo_name validated; all others are unchecked.
@@ -117,11 +134,8 @@ class DiseaseReport(BaseModel):
     ]
     geo_unit: Literal["county", "state", "region", "planning area", "hsa", "NA"]
     geo_name: str
-    age_group: Literal[
-        "<1 y", "1-4 y", "5-11 y", "12-18 y",
-        "19-22 y", "23-44 y", "45-64 y", ">=65 y",
-        "total", "unknown", "unspecified"
-    ]
+    # valid values are disease-specific (age_group column of disease_metadata.csv); see validate_age_group.
+    age_group: str
     confirmation_status: Literal["confirmed", "confirmed and probable"]
     outcome: Literal["cases"]
     count: int
@@ -150,6 +164,37 @@ class DiseaseReport(BaseModel):
         if v <= 0:
             raise ValueError('count must be > 0')
         return v
+
+    @model_validator(mode = 'after')
+    def validate_report_period(self):
+        """
+        validate that the report period is an MMWR week:
+            - report_period_end must be after report_period_start
+            - report_period_start must be a Sunday and report_period_end a Saturday
+            - weekly rows must match a week in MMWR_week_to_month_crosswalk.csv
+        """
+        start, v = self.report_period_start, self.report_period_end
+        if v <= start:
+            raise ValueError(
+                f"report_period_end must be after report_period_start."
+                f"\ngot report_period_start = '{start}' and report_period_end = '{v}'"
+            )
+
+        errors = []
+        if start.weekday() != 6:
+            errors.append(f"report_period_start must be a Sunday (MMWR weeks run Sunday to Saturday). got '{start}', a {start:%A}")
+        if v.weekday() != 5:
+            errors.append(f"report_period_end must be a Saturday (MMWR weeks run Sunday to Saturday). got '{v}', a {v:%A}")
+        if errors:
+            raise ValueError("\n".join(errors))
+
+        if self.time_unit == 'week' and (start, v) not in MMWR_WEEKS:
+            raise ValueError(
+                f"weekly report period {start} to {v} does not match a week in MMWR_week_to_month_crosswalk.csv"
+                f" (which covers {MMWR_WEEKS_RANGE[0]} to {MMWR_WEEKS_RANGE[1]})."
+            )
+
+        return self
     
     @field_validator('disease_subtype')
     @classmethod
@@ -170,6 +215,26 @@ class DiseaseReport(BaseModel):
         
         return v
     
+    @field_validator('age_group')
+    @classmethod
+    def validate_age_group(cls, v, info: ValidationInfo):
+        """
+        validate age_group based on disease_name, using valid age groups from disease_metadata.csv
+        (e.g. perinatal hepatitis b only accepts '<2 y' and 'total').
+        """
+        disease_name = info.data.get('disease_name')
+        valid_age_groups = DISEASE_AGE_GROUPS.get(disease_name)
+        if valid_age_groups is None:
+            # disease_name failed its own validation; nothing to check here.
+            return v
+
+        if v not in valid_age_groups:
+            raise ValueError(
+                f"for {disease_name}, age_group must be one of: {valid_age_groups}. got: '{v}'"
+            )
+
+        return v
+
     @model_validator(mode = 'after')
     def validate_reporting_jurisdiction(self):
         """
@@ -206,9 +271,12 @@ class DiseaseReport(BaseModel):
 
         state level (geo_unit == 'state') — diseases with age breakdown only
         (aggregation_agegroups=TRUE, aggregations_diseasesubtype=FALSE, e.g. measles, pertussis,
-        hepatitis a, mumps, mpox, varicella, pediatric flu mortality, acute hepatitis b):
+        hepatitis a, mumps, mpox, varicella, pediatric flu mortality, acute hepatitis b,
+        perinatal hepatitis b):
             - disease_subtype must be 'total' (already enforced by field validator)
             - age_group must not be 'total'
+            - perinatal hepatitis b only accepts '<2 y' and 'total' (field validator), so its
+              state-level rows must always be '<2 y'
 
         state level (geo_unit == 'state') — diseases with subtype breakdown
         (aggregations_diseasesubtype=TRUE, e.g. meningococcus):
@@ -217,7 +285,7 @@ class DiseaseReport(BaseModel):
             i.e. exactly one of age_group or disease_subtype must be 'total'
             (the other must not be 'total')
 
-        diseases with no age breakdown (aggregation_agegroups=FALSE, e.g. perinatal hepatitis b):
+        diseases with no age breakdown (aggregation_agegroups=FALSE; none currently):
             - age_group must always be 'total' at all geo levels
         """
         disease_name = self.disease_name
@@ -227,14 +295,6 @@ class DiseaseReport(BaseModel):
 
         has_age_breakdown = disease_name in DISEASES_WITH_AGE_BREAKDOWN
         has_subtype_breakdown = disease_name in DISEASES_WITH_SUBTYPE_BREAKDOWN
-
-        # Validate age_group against disease-specific allowed values (all geo levels).
-        valid_age_groups = DISEASE_AGE_GROUPS.get(disease_name)
-        if valid_age_groups and age_group not in valid_age_groups:
-            raise ValueError(
-                f"for {disease_name}, age_group must be one of: {valid_age_groups}."
-                f"\ngot age_group = '{age_group}'"
-            )
 
         # sub-state level: both must be 'total'.
         if geo_unit != "state":
@@ -254,7 +314,7 @@ class DiseaseReport(BaseModel):
 
         # state level.
         if not has_age_breakdown:
-            # diseases with no age breakdown (e.g. perinatal hepatitis b):
+            # diseases with no age breakdown (aggregation_agegroups=FALSE):
             # age_group must always be 'total'.
             if age_group != "total":
                 raise ValueError(
@@ -278,7 +338,7 @@ class DiseaseReport(BaseModel):
                     f"\ngot age_group = '{age_group}' and disease_subtype = '{disease_subtype}'"
                 )
         else:
-            # diseases with age breakdown only (e.g. measles, pertussis, hepatitis a, etc.):
+            # diseases with age breakdown only (e.g. measles, pertussis, perinatal hepatitis b, etc.):
             # age_group must not be 'total' at state level.
             if age_group == "total":
                 raise ValueError(
