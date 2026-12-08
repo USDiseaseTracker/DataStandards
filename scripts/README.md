@@ -124,28 +124,45 @@ The GitHub Actions workflow (`.github/workflows/generate-yaml-schema.yml`) autom
 - Troubleshooting schema inconsistencies
 - Generating updates before committing schema changes
 
-## build_mmwr_crosswalk.py
+## build_mmwr_crosswalk.py / build_mmwr_crosswalk.R
 
-Generates `examples-and-templates/MMWR_week_to_month_crosswalk.csv`, which maps each MMWR week to a calendar month.
+Generates `examples-and-templates/MMWR_week_to_month_crosswalk.csv`, which maps each MMWR week to a calendar month. The Python and R scripts have the same options and give byte-identical output; the R script uses base R only.
 
 Each week goes to the month that holds at least 4 of its 7 days, which is the month of the week's Wednesday. See the "MMWR Week Crosswalk" section of `docs/examples-and-templates.md` for the full method.
 
 ### Usage
 
-**Regenerate the CSV (default years 2025-2027):**
+**Regenerate the CSV (default years 2025-2028):**
 ```bash
 python3 scripts/build_mmwr_crosswalk.py
+```
+```bash
+Rscript scripts/build_mmwr_crosswalk.R
 ```
 
 **Add years:**
 ```bash
-python3 scripts/build_mmwr_crosswalk.py --years 2025 2028
+python3 scripts/build_mmwr_crosswalk.py --years 2025 2030
+```
+```bash
+Rscript scripts/build_mmwr_crosswalk.R --years 2025 2030
 ```
 
 **Check the committed CSV against the rule (exit code 1 if any row differs):**
 ```bash
 python3 scripts/build_mmwr_crosswalk.py --check
 ```
+```bash
+Rscript scripts/build_mmwr_crosswalk.R --check
+```
+
+**From an R session (returns a data frame, writes nothing):**
+```r
+source("scripts/build_mmwr_crosswalk.R")
+crosswalk <- build_mmwr_crosswalk(2025, 2028)
+```
+
+If you change the rule, change both scripts and confirm they still give identical output.
 
 The USDiseaseTracker-Data repository keeps its own copy at `metadata/MMWR_week_to_month_crosswalk.csv`, which the site uses. Keep that copy in sync with this file (it currently covers 2025-2026 only).
 

@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Build the MMWR week-to-month crosswalk.
 
+An R version with the same options and output is in build_mmwr_crosswalk.R.
+
 Writes examples-and-templates/MMWR_week_to_month_crosswalk.csv with columns
 mmwr_week, mmwr_year, start, end, month.
 
@@ -18,7 +20,7 @@ Month labels match the `mmwr_month` values in the USDT data dictionary.
 Usage:
     python3 scripts/build_mmwr_crosswalk.py                 # write the CSV
     python3 scripts/build_mmwr_crosswalk.py --check         # report differences, exit 1 if any
-    python3 scripts/build_mmwr_crosswalk.py --years 2025 2027 --out path.csv
+    python3 scripts/build_mmwr_crosswalk.py --years 2025 2030 --out path.csv
 """
 import argparse
 import csv
@@ -31,7 +33,7 @@ MONTH_LABELS = ['Jan', 'Feb', 'March', 'April', 'May', 'June',
 FIELDS = ['mmwr_week', 'mmwr_year', 'start', 'end', 'month']
 DEFAULT_OUT = (Path(__file__).resolve().parent.parent
                / 'examples-and-templates' / 'MMWR_week_to_month_crosswalk.csv')
-DEFAULT_YEARS = (2025, 2027)
+DEFAULT_YEARS = (2025, 2028)
 
 
 def week1_start(year):
