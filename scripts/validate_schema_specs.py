@@ -648,7 +648,7 @@ def update_markdown_from_schema(schema: Dict, markdown: str, schema_path: Path) 
     schema_per_disease_ages = _get_schema_per_condition_age_groups(schema)
     schema_disease_list = extract_enum_from_schema(schema, 'disease_name')
     # Build new per-condition age groups table.  Preserve the perinatal hepatitis b note.
-    perinatal_note_col = 'only &lt;2yrs'
+    perinatal_note_col = 'only &lt;2yrs (plus `total` for non-age-stratified reporting)'
     per_age_table = "| Disease | Valid Age Groups | Notes |\n|---------|-----------------|-------|\n"
     for disease in schema_disease_list:
         ages = schema_per_disease_ages.get(disease, ['total'])

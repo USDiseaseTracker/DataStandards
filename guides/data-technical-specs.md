@@ -84,9 +84,9 @@ The following table provides a comprehensive overview of all data fields require
 | time_unit | String | Time aggregation unit | `week` | Yes |
 | report_period_start | Date | Start date of reporting period (MMWR week aligned) | ISO 8601 format (YYYY-MM-DD) | Yes |
 | report_period_end | Date | End date of reporting period (MMWR week aligned) | ISO 8601 format (YYYY-MM-DD) | Yes |
-| date_type | String | Method used to assign cases to reporting periods | `cccd`, `jurisdiction date hierarchy` | Yes |
+| date_type | String | Method used to assign cases to reporting periods | `cccd`, `jurisdiction date hierarchy`, `date of death` | Yes |
 | disease_name | String | Name of disease being reported | `measles`, `pertussis`, `meningococcus`, `hepatitis a`, `acute hepatitis b`, `perinatal hepatitis b`, `mumps`, `mpox`, `varicella`, `pediatric flu mortality` | Yes |
-| outcome | String | Type of outcome being reported | `cases` | Yes |
+| outcome | String | Type of outcome being reported | `cases`, `hospitalizations`, `deaths` | Yes |
 | confirmation_status | String | Case confirmation level | `confirmed`, `confirmed and probable` | Yes |
 | reporting_jurisdiction | String | Jurisdiction submitting the data | Two-letter state/territory code or `NYC` | Yes |
 | state | String | State/territory containing the geographic unit | Two-letter state/territory code | Yes |
@@ -127,12 +127,13 @@ Only include rows with non-zero counts. The system will automatically infer zero
 | time_unit | String | Time aggregation unit | `week` |
 | report_period_start | Date | Start date of reporting period (MMWR-aligned) | ISO 8601 format (YYYY-MM-DD) |
 | report_period_end | Date | End date of reporting period (MMWR-aligned) | ISO 8601 format (YYYY-MM-DD) |
-| date_type | String | Method used to assign cases to reporting time periods | `cccd`, `jurisdiction date hierarchy` |
+| date_type | String | Method used to assign cases to reporting time periods | `cccd`, `jurisdiction date hierarchy`, `date of death` (pediatric flu mortality only) |
 
 **Notes:**
 
 - Use [MMWR week boundaries](https://ndc.services.cdc.gov/wp-content/uploads/MMWR-Week-Log-2025-2026.pdf) for weekly reporting; the [MMWR week-to-month crosswalk](https://github.com/USDiseaseTracker/DataStandards/blob/main/examples-and-templates/MMWR_week_to_month_crosswalk.csv) lists the start and end dates of every MMWR week for 2025–2028
 - Provide metadata describing custom date hierarchies if not using CCCD
+- `date of death` is only valid for `pediatric flu mortality`
 
 <br>
 
@@ -142,7 +143,7 @@ Only include rows with non-zero counts. The system will automatically infer zero
 |------------|-----------|-------------|--------------|
 | disease_name | String | Name of disease being reported | `measles`, `pertussis`, `meningococcus`, `hepatitis a`, `acute hepatitis b`, `perinatal hepatitis b`, `mumps`, `mpox`, `varicella`, `pediatric flu mortality` |
 | disease_subtype | String | Disease subtype | *see [valid subtypes table](#valid-subtypes-by-condition) below* |
-| outcome | String | Type of outcome being reported | `cases` |
+| outcome | String | Type of outcome being reported | `cases`, `hospitalizations`, `deaths` |
 | confirmation_status | String | Case confirmation level | `confirmed`, `confirmed and probable` |
 
 **Notes:**

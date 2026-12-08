@@ -17,6 +17,7 @@ items:
       enum:
       - cccd
       - jurisdiction date hierarchy
+      - date of death
       description: Calculated Case Counting Date (cccd) or jurisdiction-defined date
         hierarchy. Details of jurisdiction date hierarchy should be provided in metadata.
     time_unit:
@@ -98,7 +99,6 @@ items:
       - SD
       - TN
       - TX
-      - TT
       - UT
       - VT
       - VA
@@ -147,6 +147,8 @@ items:
       type: string
       enum:
       - cases
+      - hospitalizations
+      - deaths
       description: Reported outcome type
     count:
       type: integer
@@ -454,6 +456,78 @@ items:
           - total
           - unknown
           - unspecified
+  - oneOf:
+    - properties:
+        disease_name:
+          const: measles
+        date_type:
+          enum:
+          - cccd
+          - jurisdiction date hierarchy
+    - properties:
+        disease_name:
+          const: pertussis
+        date_type:
+          enum:
+          - cccd
+          - jurisdiction date hierarchy
+    - properties:
+        disease_name:
+          const: meningococcus
+        date_type:
+          enum:
+          - cccd
+          - jurisdiction date hierarchy
+    - properties:
+        disease_name:
+          const: hepatitis a
+        date_type:
+          enum:
+          - cccd
+          - jurisdiction date hierarchy
+    - properties:
+        disease_name:
+          const: acute hepatitis b
+        date_type:
+          enum:
+          - cccd
+          - jurisdiction date hierarchy
+    - properties:
+        disease_name:
+          const: perinatal hepatitis b
+        date_type:
+          enum:
+          - cccd
+          - jurisdiction date hierarchy
+    - properties:
+        disease_name:
+          const: mumps
+        date_type:
+          enum:
+          - cccd
+          - jurisdiction date hierarchy
+    - properties:
+        disease_name:
+          const: mpox
+        date_type:
+          enum:
+          - cccd
+          - jurisdiction date hierarchy
+    - properties:
+        disease_name:
+          const: varicella
+        date_type:
+          enum:
+          - cccd
+          - jurisdiction date hierarchy
+    - properties:
+        disease_name:
+          const: pediatric flu mortality
+        date_type:
+          enum:
+          - date of death
+          - cccd
+          - jurisdiction date hierarchy
   - if:
       properties:
         disease_name:

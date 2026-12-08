@@ -23,6 +23,8 @@ def _load_disease_metadata() -> list[dict]:
             subtypes = [s.strip() for s in subtypes_raw.split(',') if s.strip()]
             age_groups_raw = row.get('age_group', '').strip() or 'total'
             age_groups = [a.strip() for a in age_groups_raw.split(',') if a.strip()]
+            date_types_raw = row.get('date_type', '').strip() or 'cccd,jurisdiction date hierarchy'
+            date_types = [t.strip() for t in date_types_raw.split(',') if t.strip()]
             def _parse_bool_flag(column: str, default: str) -> str:
                 raw = row.get(column, default)
                 normalized = raw.strip().upper() if isinstance(raw, str) else default
@@ -38,6 +40,7 @@ def _load_disease_metadata() -> list[dict]:
                 'confirmation_status': row.get('confirmation_status', '').strip(),
                 'disease_subtype': subtypes,
                 'age_group': age_groups,
+                'date_type': date_types,
                 'aggregation_agegroups': _parse_bool_flag('aggregation_agegroups', 'TRUE'),
                 'aggregations_diseasesubtype': _parse_bool_flag('aggregations_diseasesubtype', 'FALSE'),
             })
@@ -51,6 +54,7 @@ DISEASE_NAMES: list[str] = [d['disease'] for d in _DISEASE_METADATA]
 DISEASE_SUBTYPES: dict[str, list[str]] = {d['disease']: d['disease_subtype'] for d in _DISEASE_METADATA}
 DISEASE_CONFIRMATION: dict[str, str] = {d['disease']: d['confirmation_status'] for d in _DISEASE_METADATA}
 DISEASE_AGE_GROUPS: dict[str, list[str]] = {d['disease']: d['age_group'] for d in _DISEASE_METADATA}
+DISEASE_DATE_TYPES: dict[str, list[str]] = {d['disease']: d['date_type'] for d in _DISEASE_METADATA}
 # diseases where aggregation_agegroups = 'TRUE' (state-level age breakdown is reported)
 DISEASES_WITH_AGE_BREAKDOWN: set[str] = {
     d['disease'] for d in _DISEASE_METADATA if d['aggregation_agegroups'] == 'TRUE'
@@ -107,14 +111,16 @@ sub_state_jurisdictions: dict[str, list[str]] = {
         "Washington County", "Watonwan County", "Wilkin County", "Winona County", "Wright County", "Yellow Medicine County"
     ],
 }
-# add "unspecified" as a valid sub-state jurisdiction for each state to handle suppression rules.
-sub_state_jurisdictions = {k: v + ["unspecified"] for k, v in sub_state_jurisdictions.items()}
+# add "unknown" and "unspecified" as valid sub-state jurisdictions for each state
+# (unknown location, and locations suppressed under the jurisdiction's suppression rules).
+sub_state_jurisdictions = {k: v + ["unknown", "unspecified"] for k, v in sub_state_jurisdictions.items()}
 
 class DiseaseReport(BaseModel):
     disease_name: str
     report_period_start: date
     report_period_end: date
-    date_type: Literal["cccd", "jurisdiction date hierarchy"]
+    # valid values are disease-specific (date_type column of disease_metadata.csv); see validate_date_type.
+    date_type: str
     time_unit: Literal["week"]
     disease_subtype: str
     reporting_jurisdiction: str
@@ -128,16 +134,16 @@ class DiseaseReport(BaseModel):
         "NV", "NH", "NJ", "NM", "NY",
         "NC", "ND", "MP", "OH", "OK",
         "OR", "PA", "PR", "RI", "SC",
-        "SD", "TN", "TX", "TT", "UT",
-        "VT", "VA", "VI", "WA", "WV",
-        "WI", "WY"
+        "SD", "TN", "TX", "UT", "VT",
+        "VA", "VI", "WA", "WV", "WI",
+        "WY"
     ]
     geo_unit: Literal["county", "state", "region", "planning area", "hsa", "NA"]
     geo_name: str
     # valid values are disease-specific (age_group column of disease_metadata.csv); see validate_age_group.
     age_group: str
     confirmation_status: Literal["confirmed", "confirmed and probable"]
-    outcome: Literal["cases"]
+    outcome: Literal["cases", "hospitalizations", "deaths"]
     count: int
     
     class Config:
@@ -196,6 +202,26 @@ class DiseaseReport(BaseModel):
 
         return self
     
+    @field_validator('date_type')
+    @classmethod
+    def validate_date_type(cls, v, info: ValidationInfo):
+        """
+        validate date_type based on disease_name, using valid date types from disease_metadata.csv
+        (e.g. pediatric flu mortality also accepts 'date of death').
+        """
+        disease_name = info.data.get('disease_name')
+        valid_date_types = DISEASE_DATE_TYPES.get(disease_name)
+        if valid_date_types is None:
+            # disease_name failed its own validation; nothing to check here.
+            return v
+
+        if v not in valid_date_types:
+            raise ValueError(
+                f"for {disease_name}, date_type must be one of: {valid_date_types}. got: '{v}'"
+            )
+
+        return v
+
     @field_validator('disease_subtype')
     @classmethod
     def validate_disease_subtype(cls, v, info: ValidationInfo):
@@ -238,27 +264,22 @@ class DiseaseReport(BaseModel):
     @model_validator(mode = 'after')
     def validate_reporting_jurisdiction(self):
         """
-        validate reporting_jurisdiction to match either the state or the geo_name column. for 'international resident' rows, reporting_jurisdiction must
-        match the state only.
+        validate reporting_jurisdiction: it must match the state, or be 'NYC' (New York City,
+        which reports separately) when the state is 'NY'.
         """
-        if self.geo_name == 'international resident':
-            if self.reporting_jurisdiction != self.state:
-                raise ValueError(
-                    f"for 'international resident' rows, reporting_jurisdiction must match the state."
-                    f"\ngot reporting_jurisdiction = '{self.reporting_jurisdiction}' but state = '{self.state}'"
-                )
-            
-            return self
-        
-        if self.reporting_jurisdiction not in (self.state, self.geo_name):
+        if self.state == 'NY':
+            valid_reporting_jurisdictions = [self.state, 'NYC']
+        else:
+            valid_reporting_jurisdictions = [self.state]
+
+        if self.reporting_jurisdiction not in valid_reporting_jurisdictions:
             raise ValueError(
-                f"reporting_jurisdiction must match either state or geo_name."
-                f"\ngot reporting_jurisdiction = '{self.reporting_jurisdiction}', "
-                f"state = '{self.state}', geo_name = '{self.geo_name}'"
+                f"reporting_jurisdiction must be one of: {valid_reporting_jurisdictions}."
+                f"\ngot reporting_jurisdiction = '{self.reporting_jurisdiction}' and state = '{self.state}'"
             )
-        
+
         return self
-    
+
     @model_validator(mode = 'after')
     def validate_breakdown_rules(self):
         """

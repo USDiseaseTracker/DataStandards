@@ -66,9 +66,9 @@ Validation errors will be reported back to submitters with specific error descri
 
 - `disease_name` must be one of the supported disease values: `measles`, `pertussis`, `meningococcus`, `hepatitis a`, `acute hepatitis b`, `perinatal hepatitis b`, `mumps`, `mpox`, `varicella`, `pediatric flu mortality`
 - `time_unit` must be `week`
-- `date_type` must be `cccd` or `jurisdiction date hierarchy`
+- `date_type` must be `cccd` or `jurisdiction date hierarchy`; `pediatric flu mortality` may also use `date of death`
 - `geo_unit` must be one of: `county`, `state`, `region`, `planning area`, `hsa`, `NA`
-- `outcome` must be one of: `cases`
+- `outcome` must be one of: `cases`, `hospitalizations`, `deaths`
 - `confirmation_status` must be `confirmed` or `confirmed and probable`
 - `age_group` must be one of the recognized age group values (see [Valid Age Groups by Condition](data-technical-specs.md#demographic-fields))
 - `disease_subtype` must be a valid value for the submitted `disease_name` (see [Valid Subtypes by Condition](data-technical-specs.md#disease-specific-fields))
@@ -77,14 +77,13 @@ Validation errors will be reported back to submitters with specific error descri
 
 - `report_period_end` must be after `report_period_start`
 - Date ranges must align with MMWR week boundaries (`report_period_start` must be a Sunday; `report_period_end` must be a Saturday); weekly rows must match a week in the [MMWR week-to-month crosswalk](https://github.com/USDiseaseTracker/DataStandards/blob/main/examples-and-templates/MMWR_week_to_month_crosswalk.csv)
-- `reporting_jurisdiction` must match either `state` or `geo_name` in each row
-  - For `geo_name = "international resident"` rows, `reporting_jurisdiction` must match `state`
+- `reporting_jurisdiction` must match `state` in each row; the one exception is New York City, which may report with `reporting_jurisdiction = "NYC"` when `state = "NY"`
 
 ### Geographic Validation
 
 - `geo_name` must equal `state` when `geo_unit` is `state`
 - `geo_unit` must be `NA` when `geo_name` is `international resident`; conversely, `geo_unit = "NA"` is only valid when `geo_name` is `international resident`
-- For jurisdictions with registered sub-state geographic units, `geo_name` must be one of the recognized sub-state jurisdiction names for the given `state`
+- For jurisdictions with registered sub-state geographic units, `geo_name` must be one of the recognized sub-state jurisdiction names for the given `state`, `unknown`, or `unspecified`
 
 ### Cross-Field Validation
 
