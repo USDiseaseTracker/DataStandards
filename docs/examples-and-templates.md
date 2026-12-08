@@ -134,7 +134,7 @@ It covers MMWR years 2025 through 2028 (2025 has 53 weeks; 2026, 2027 and 2028 h
 
 #### How weeks are assigned to months
 
-CDC no longer published MMWR weeks to months crosswalk. For the US Disease Tracker, we produce this crosswalk using a **majority-of-days** rule:
+CDC no longer publishes an MMWR week-to-month crosswalk. For the US Disease Tracker, we produce this crosswalk using a **majority-of-days** rule:
 
 - **MMWR weeks** (CDC definition) run Sunday to Saturday. Week 1 is the first week with at least 4 days in the calendar year, so a year has 52 or 53 weeks.
 - **Month assignment:** each MMWR week belongs to the calendar month that holds at least 4 of its 7 days. That is always the month containing the week's **Wednesday** (`start + 3 days`).
