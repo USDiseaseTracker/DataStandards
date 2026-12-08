@@ -7,7 +7,7 @@ permalink: /docs/data-technical-specs/
 
 ??? info "**Version 2.0.5** (updated 2026-12-08)"
 
-    - Corrected the MMWR week-to-month crosswalk: 2025 MMWR week 18 (April 27 to May 3) is now assigned to April, not May
+    - Corrected the MMWR week-to-month crosswalk: 2025 MMWR week 18 (April 27 to May 3) is now assigned to April, not May (this error was not reflected in the USDT dashboard or aggregated data)
     - Extended the MMWR week-to-month crosswalk through MMWR year 2028 and documented the majority-of-days rule used to assign weeks to months
     - Added Python and R scripts to build and check the crosswalk, and R functions to convert dates or MMWR weeks to MMWR months
 
@@ -327,7 +327,7 @@ Jurisdictions should provide accompanying metadata using the [Jurisdiction Repor
 
 | Version | Date | Changes |
 |---------|------|---------|
-| 2.0.5 | 2026-12-08 | Corrected 2025 MMWR week 18 to April in the MMWR week-to-month crosswalk, extended the crosswalk through 2028, documented the week-to-month rule, and added Python/R build scripts and R conversion functions |
+| 2.0.5 | 2026-12-08 | Corrected 2025 MMWR week 18 to April in the MMWR week-to-month crosswalk (this error was not reflected in the USDT dashboard or aggregated data), extended the crosswalk through 2028, documented the week-to-month rule, and added Python/R build scripts and R conversion functions |
 | 2.0.4 | 2026-11-06 | Clarified required data stratifications and count handling, geographic unit rules, and disease subtype guidance |
 | 2.0.3 | 2026-10-06 | Removed the jurisdiction geography CSV example as part of the transition to a single jurisdiction metadata file in YAML format |
 | 2.0.2 | 2026-08-04 | Updated repository/site references and links to use the DataStandards GitHub Pages path and renamed `USDiseaseTracker-Docs` references to US Disease Tracker Data Standards |
