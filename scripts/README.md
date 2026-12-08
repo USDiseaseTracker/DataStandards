@@ -147,7 +147,7 @@ python3 scripts/build_mmwr_crosswalk.py --years 2025 2028
 python3 scripts/build_mmwr_crosswalk.py --check
 ```
 
-The USDiseaseTracker-Data repository keeps its own copy at `metadata/MMWR_week_to_month_crosswalk.csv`, which the site uses. Update that copy whenever this file changes.
+The USDiseaseTracker-Data repository keeps its own copy at `metadata/MMWR_week_to_month_crosswalk.csv`, which the site uses. Keep that copy in sync with this file (it currently covers 2025-2026 only).
 
 ## Automated Data Standards Updates
 
