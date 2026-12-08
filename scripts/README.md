@@ -124,6 +124,31 @@ The GitHub Actions workflow (`.github/workflows/generate-yaml-schema.yml`) autom
 - Troubleshooting schema inconsistencies
 - Generating updates before committing schema changes
 
+## build_mmwr_crosswalk.py
+
+Generates `examples-and-templates/MMWR_week_to_month_crosswalk.csv`, which maps each MMWR week to a calendar month.
+
+Each week goes to the month that holds at least 4 of its 7 days, which is the month of the week's Wednesday. See the "MMWR Week Crosswalk" section of `docs/examples-and-templates.md` for the full method.
+
+### Usage
+
+**Regenerate the CSV (default years 2025-2027):**
+```bash
+python3 scripts/build_mmwr_crosswalk.py
+```
+
+**Add years:**
+```bash
+python3 scripts/build_mmwr_crosswalk.py --years 2025 2028
+```
+
+**Check the committed CSV against the rule (exit code 1 if any row differs):**
+```bash
+python3 scripts/build_mmwr_crosswalk.py --check
+```
+
+The USDiseaseTracker-Data repository keeps its own copy at `metadata/MMWR_week_to_month_crosswalk.csv`, which the site uses. Update that copy whenever this file changes.
+
 ## Automated Data Standards Updates
 
 The repository uses GitHub Actions to automatically keep the data standards tool synchronized with validation schemas:
