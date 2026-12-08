@@ -26,7 +26,7 @@ Replace `{jurisdiction}` with your jurisdiction's two-letter abbreviation (e.g.,
 
 ### Recommended Steps
 1. Download [disease-tracking-metadata-{jurisdiction}.yaml](https://github.com/USDiseaseTracker/DataStandards/blob/main/examples-and-templates/disease-tracking-metadata-%7Bjurisdiction%7D.yaml).
-2. Complete all required fields with your jurisdiction's information following the [metadata guidance](Metadata_Guidance_Final_20260901.pdf).
+2. Complete all required fields with your jurisdiction's information following the [metadata guidance](Metadata_Guidance_20261123.pdf).
 3. Rename the file with your jurisdiction abbreviation.
 4. Coordinate submission of the completed metadata file with your USDT onboarding coordinator.
 

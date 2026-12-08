@@ -127,9 +127,9 @@ This crosswalk helps you:
 
 ## Related Guides
 
-- [Data Technical Specifications](../guides/data-technical-specs.md) - Detailed field requirements
-- [Data Submission Guide](../guides/data-submission-guide.md) - Submission process
-- [Validation Rules](../guides/validation.md) - Validation requirements
+- [Data Technical Specifications](guides/data-technical-specs.md) - Detailed field requirements
+- [Data Submission Guide](guides/data-submission-guide.md) - Submission process
+- [Validation Rules](guides/validation.md) - Validation requirements
 - [Data Standards Tool](data-standards-tool.md) - Interactive tool
 
 ---

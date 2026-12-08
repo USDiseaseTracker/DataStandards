@@ -32,7 +32,7 @@ The goal of the US Disease Tracker is to provide consolidated epidemiologically 
 Data are reported by jurisdictions to USDT <u>weekly on Thursdays</u>, with <u>new data published on Fridays</u>.
 
 
-Public Dashboard: [usdiseasetracker.org](usdiseasetracker.org)
+Public Dashboard: [usdiseasetracker.org](https://usdiseasetracker.org)
 
 Full Data: [USDT Data Repo](https://github.com/USDiseaseTracker/USDT)
 
@@ -59,7 +59,7 @@ Our **Key Principles** are:
 
 ### 🦠 Current Diseases Collected
 
-| Disease | [Time Aggregation](guides/data-submission-guide.md#time-aggregation) | [Confirmation Status](guides/data-submission-guide.md#confirmation-status) | [Outcomes](guides/data-technical-specs.md#disease-fields) | [Age groups](guides/data-technical-specs.md#valid-age-groups-by-condition) | [Disease Subtypes](guides/data-technical-specs.md#disease-specific-fields) |
+| Disease | [Time Aggregation](guides/data-submission-guide.md#time-aggregation) | [Confirmation Status](guides/data-submission-guide.md#confirmation-status) | [Outcomes](guides/data-technical-specs.md#disease-fields) | [Age groups](guides/data-technical-specs.md#valid-age-groups-by-condition) | [Disease Subtypes](guides/data-technical-specs.md#valid-subtypes-by-condition) |
 |---------|------------------|---------------------|----------|------------|------------------|
 | Measles | Weekly | Confirmed only | Cases | *multiple* | *not collected* |
 | Pertussis | Weekly | Confirmed and probable (combined) | Cases | *multiple* | *not collected* |
