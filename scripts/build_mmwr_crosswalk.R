@@ -118,11 +118,16 @@ main <- function(args = commandArgs(trailingOnly = TRUE)) {
     }
   }
   if (anyNA(years) || length(years) != 2) stop("--years needs two years, e.g. --years 2025 2028")
+  if (years[1] > years[2]) stop("FIRST must be less than or equal to LAST")
 
   rows <- build_mmwr_crosswalk(years[1], years[2])
 
   if (file.exists(out)) {
     old <- read.csv(out, colClasses = "character")
+    if (check && anyDuplicated(old[c("mmwr_year", "mmwr_week")]) > 0) {
+      message(out, " contains duplicate MMWR year/week rows")
+      quit(status = 1)
+    }
     n <- diff_crosswalk(old, rows)
     cat(sprintf("%d row(s) differ from %s\n", n, out))
     if (check) quit(status = if (n > 0) 1 else 0)
