@@ -72,7 +72,10 @@ def main():
 
     if args.out.exists():
         with open(args.out, newline='') as f:
-            old = {(r['mmwr_year'], r['mmwr_week']): r for r in csv.DictReader(f)}
+            old_rows = list(csv.DictReader(f))
+            old = {(r['mmwr_year'], r['mmwr_week']): r for r in old_rows}
+            if args.check and len(old) != len(old_rows):
+                sys.exit(f'{args.out} contains duplicate MMWR year/week rows')
         new = {(r['mmwr_year'], r['mmwr_week']): r for r in rows}
         diffs = 0
         for key in sorted(old.keys() | new.keys(), key=lambda k: (int(k[0]), int(k[1]))):
