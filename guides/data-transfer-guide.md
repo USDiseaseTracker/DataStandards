@@ -5,8 +5,13 @@ permalink: /docs/data-transfer-guide/
 
 # Data Transfer Guide
 
-??? info "**Version 2.0.4** (updated 2026-11-06)"
+??? info "**Version 2.0.5** (updated 2026-12-08)"
     
+    - Corrected the MMWR week-to-month crosswalk: 2025 MMWR week 18 (April 27 to May 3) is now assigned to April, not May (this error was not reflected in the USDT dashboard or aggregated data)
+    - Extended the MMWR week-to-month crosswalk through MMWR year 2028 and documented the majority-of-days rule used to assign weeks to months
+    - Added Python and R scripts to build and check the crosswalk, and R functions to convert dates or MMWR weeks to MMWR months
+
+    (Version 2.0.4)
     - Clarified required age-group, sub-jurisdiction, and meningococcal serogroup stratifications, including count consistency and reporting counts as `unspecified` when needed
     - Clarified geographic unit rules, including `geo_unit = "NA"` for international residents only, and expanded disease subtype guidance and valid meningococcal serogroups
 

@@ -124,6 +124,62 @@ The GitHub Actions workflow (`.github/workflows/generate-yaml-schema.yml`) autom
 - Troubleshooting schema inconsistencies
 - Generating updates before committing schema changes
 
+## build_mmwr_crosswalk.py / build_mmwr_crosswalk.R
+
+Generates `examples-and-templates/MMWR_week_to_month_crosswalk.csv`, which maps each MMWR week to a calendar month. The Python and R scripts have the same options and give byte-identical output; the R script uses base R only.
+
+Each week goes to the month that holds at least 4 of its 7 days, which is the month of the week's Wednesday. See the "MMWR Week Crosswalk" section of `docs/examples-and-templates.md` for the full method.
+
+### Usage
+
+**Regenerate the CSV (default years 2025-2028):**
+```bash
+python3 scripts/build_mmwr_crosswalk.py
+```
+```bash
+Rscript scripts/build_mmwr_crosswalk.R
+```
+
+**Add years:**
+```bash
+python3 scripts/build_mmwr_crosswalk.py --years 2025 2030
+```
+```bash
+Rscript scripts/build_mmwr_crosswalk.R --years 2025 2030
+```
+
+**Check the committed CSV against the rule (exit code 1 if any row differs):**
+```bash
+python3 scripts/build_mmwr_crosswalk.py --check
+```
+```bash
+Rscript scripts/build_mmwr_crosswalk.R --check
+```
+
+**From an R session (returns a data frame, writes nothing):**
+```r
+source("scripts/build_mmwr_crosswalk.R")
+crosswalk <- build_mmwr_crosswalk(2025, 2028)
+```
+
+If you change the rule, change both scripts and confirm they still give identical output.
+
+The USDiseaseTracker-Data repository keeps its own copy at `metadata/MMWR_week_to_month_crosswalk.csv`, which the site uses. Keep that copy in sync with this file (it currently covers 2025-2026 only).
+
+## mmwr_month_functions.R
+
+Base-R helper functions to `source()` into your own R code. They convert a calendar date, or an MMWR week and year, to an MMWR week, MMWR month, or the date range of an MMWR month. They use the same rules as the crosswalk and don't read the CSV.
+
+```r
+source("scripts/mmwr_month_functions.R")
+date_to_mmwr_month(c("2025-04-30", "2025-05-04"))  # "April" "May"
+mmwr_week_to_month(18, 2025)                       # "April"
+date_to_mmwr(cases$onset_date)                     # mmwr_year, mmwr_week, mmwr_month
+mmwr_month_period(2025, "April")                   # weeks 14-18, 2025-03-30 to 2025-05-03
+```
+
+See the "MMWR Week Crosswalk" section of `docs/examples-and-templates.md` for the full list of functions. Week and year results match the CDC-based `MMWRweek` package for every day from 1990 to 2060.
+
 ## Automated Data Standards Updates
 
 The repository uses GitHub Actions to automatically keep the data standards tool synchronized with validation schemas:

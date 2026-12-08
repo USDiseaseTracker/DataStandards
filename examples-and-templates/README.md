@@ -63,4 +63,4 @@ Replace `{jurisdiction}` with your jurisdiction's two-letter abbreviation and pu
 - [Data Submission Guide](../guides/data-submission-guide.md) - High-level guidance on what and when to submit
 - [Data Technical Specifications](../guides/data-technical-specs.md) - Complete field definitions and requirements
 - [Data dictionary (CSV)](disease_tracking_data_dictionary.csv) - Reference table of all fields and valid values
-- [MMWR Week Crosswalk](MMWR_week_to_month_crosswalk.csv) -Reference table for mapping MMWR weeks
+- [MMWR Week Crosswalk](MMWR_week_to_month_crosswalk.csv) - Reference table mapping MMWR weeks to calendar months (majority-of-days rule; built by [`scripts/build_mmwr_crosswalk.py`](../scripts/build_mmwr_crosswalk.py) or [`scripts/build_mmwr_crosswalk.R`](../scripts/build_mmwr_crosswalk.R); R helpers to convert dates or weeks to MMWR month: [`scripts/mmwr_month_functions.R`](../scripts/mmwr_month_functions.R))
