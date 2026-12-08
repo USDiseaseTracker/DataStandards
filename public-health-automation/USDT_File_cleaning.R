@@ -4,11 +4,12 @@
 #v4 was updated to include changing character date to date and including 4 year olds in 1-4 category
 #V5 updated code for age days; forced on case matching
 #V6 data_error_log file created and includes: out-of-age for peds flu and hep B peri, missing episode date; updated data suppression to work for multiple diseases;
-#V6.1 county suppression (Suppression tab) now applied to every disease; an empty Suppression tab no longer stops the script; install.packages() installs every package
+#V6.1 county suppression (Suppression tab) now applied to every disease; an empty Suppression tab no longer stops the script; install.packages() installs every package;
+#     age checks no longer stop the script, log ages at/over the limit and missing ages; perinatal hepatitis b age_group = "<2 y"; plyr removed (dplyr only)
 #########################################PRE-STEP##################################################################
 'Ensure the following packages are installed on your local machine. This only needs to 
 occur once'
-install.packages(c("tidyverse", "svDialogs", "readr", "MMWRweek","lubridate", "readxl","plyr","dplyr", "sqldf"))
+install.packages(c("tidyverse", "svDialogs", "readr", "MMWRweek","lubridate", "readxl","dplyr", "sqldf"))
 #######################################Start Here##################################################################
 #To un/comment out, highlight selected code sections and then: ctrl+Shift+c
 #### Open R Libraries ####
@@ -19,7 +20,6 @@ library(MMWRweek)
 library(lubridate)
 library(svDialogs)
 library(readxl)
-library(plyr)
 library(dplyr)
 library(sqldf)
 }
@@ -67,7 +67,6 @@ if (grepl("\\.csv$", input.filepath, ignore.case = TRUE)) {
 
 # County suppression (V6.1): for each disease, county rows with a count below the Suppression tab
 # threshold get geo_name = "unspecified", then rows are re-totaled so each county/unspecified row is unique.
-# dplyr:: is written out because plyr (loaded after dplyr) masks mutate() and summarise().
 suppress_counties <- function(county_dat) {
   county_dat %>%
     dplyr::left_join(Suppression, by = c("disease_name" = "Disease", "geo_unit" = "geo_unit")) %>%
@@ -88,7 +87,7 @@ if(is.character(df$`Episode date`)==TRUE) {
 # 3. Review for missing episode date, if blank, NA,then popup warning and also remove from file to create error log file.
 data_error_log <- NULL #v6
 data_error_log <-   subset(df,is.na(`Episode date`) | `Episode date` == "" ) %>%
-  mutate( error_filed = "event_date",
+  mutate( error_field = "event_date",
           warning_message = "WARNING: event date is either invalid or blank"
   )
 if (nrow(data_error_log)!=0){ 
@@ -121,6 +120,7 @@ df <- df %>%
 df <- df %>%
     mutate(
       age_group = case_when(
+    disease_name == "perinatal hepatitis b" ~"<2 y", #only valid age group for perinatal hepatitis b (V6.1)
     age_in_years <1 ~"<1 y",
     age_in_years > .99 & age_in_years <5 ~"1-4 y",
     age_in_years > 4 & age_in_years <12 ~"5-11 y",
@@ -132,36 +132,25 @@ df <- df %>%
     is.na(age_in_years) == TRUE ~"unknown"
       ) 
     )
-#For Hepatitis B perinatal age >2; provide a warning message and remove the the row to data_error_log (V6)
-if(any(df$disease_names=="perinatal hepatitis b", na.rm = TRUE)){
-  df1 <-   subset(df,disease_names =="perinatal hepatitis b" & age_in_years >2, select = 1:9 ) %>%
-    mutate( error_filed = "Valid Age- Hepatitis B",
-            warning_message = "WARNING: The patient's age is > 2 year")
-  if (nrow(df1)!=0){ 
-    dlg_message(message = "WARNING: at least one row contains cases that should not be reported due to age.", "ok")$res
-    df1 <- df1 %>%
-        relocate(disease_names, .after = 2)
-    data_error_log <- rbind(data_error_log, df1)
-    df <-subset(df,disease_names =="perinatal hepatitis b" & age_in_years <2 | disease_names !="perinatal hepatitis b")
-    rm(df1)
-    view(data_error_log)
-  }
+#Age limits (V6.1): perinatal hepatitis b cases must be under 2 years old and pediatric flu mortality cases
+#must be under 18 years old. Rows at or over the limit, or with a missing age, are removed and added to data_error_log.
+age_limits <- c("perinatal hepatitis b" = 2, "pediatric flu mortality" = 18)
+age_limit <- unname(age_limits[df$disease_name])
+age_error <- !is.na(age_limit) & (is.na(df$age_in_years) | df$age_in_years >= age_limit)
+if (any(age_error)){
+  age_error_rows <- df[age_error, ] %>%
+    mutate(error_field = "age",
+           warning_message = ifelse(
+             is.na(age_in_years),
+             paste0("WARNING: age is missing; ", disease_name, " cases must be under ", age_limit[age_error], " years old"),
+             paste0("WARNING: age is ", round(age_in_years, 2), " years; ", disease_name, " cases must be under ", age_limit[age_error], " years old")))
+  data_error_log <- bind_rows(data_error_log, age_error_rows)
+  df <- df[!age_error, ]
+  dlg_message(message = paste0("WARNING: ", nrow(age_error_rows), " row(s) removed because the age is missing or not under the age limit for the condition. See data_error_log."), "ok")$res
+  view(data_error_log)
+  rm(age_error_rows)
 }
-#For pediatric Flu mortality where age >18; provide a warning message and remove the the row to data_error_log (V6)
-if(any(df$disease_names=="pediatric flu mortality", na.rm = TRUE)){
-  df1 <-   subset(df,disease_names =="pediatric flu mortality" & age_in_years >18, select = 1:9 ) %>%
-    mutate( error_filed = "Valid Age- pediatric Flu moratlity",
-            warning_message = "WARNING: The patient's age is > 18 year")
-  if (nrow(df1)!=0){ 
-    dlg_message(message = "WARNING: at least one row contains cases that should not be reported due to age.", "ok")$res
-    df1 <- df1 %>%
-      relocate(disease_names, .after = 2)
-    data_error_log <- rbind(data_error_log, df1)
-    df <-subset(df,disease_names =="pediatric flu mortality" & age_in_years <18 | disease_names !="pediatric flu mortality")
-    rm(df1)
-    view(data_error_log)
-  }
-}
+rm(age_limits, age_limit, age_error)
 # 7. Add additional values
 {
 df$date_type <-default$Input[

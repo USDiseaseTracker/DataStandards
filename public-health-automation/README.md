@@ -32,7 +32,7 @@ The R code takes an input file, modifies field names, cleans the data, and expor
 
 ##### 3. Open USDT_File_cleaning.R
 
-   Once RStudio is installed, open up the file and run the first line of code `install.packages(c("tidyverse", "svDialogs", "readr", "MMWRweek","lubridate", "readxl","plyr","dplyr", "sqldf"))` This will install all required libraries that will allow the R code to run appropriately.
+   Once RStudio is installed, open up the file and run the first line of code `install.packages(c("tidyverse", "svDialogs", "readr", "MMWRweek","lubridate", "readxl","dplyr", "sqldf"))` This will install all required libraries that will allow the R code to run appropriately.
 
 ## API Push Automation
 - [API Push Instructions](https://github.com/USDiseaseTracker/USDiseaseTracker-API)
