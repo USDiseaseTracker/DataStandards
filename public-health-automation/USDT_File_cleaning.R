@@ -4,10 +4,11 @@
 #v4 was updated to include changing character date to date and including 4 year olds in 1-4 category
 #V5 updated code for age days; forced on case matching
 #V6 data_error_log file created and includes: out-of-age for peds flu and hep B peri, missing episode date; updated data suppression to work for multiple diseases;
+#V6.1 county suppression (Suppression tab) now applied to every disease; an empty Suppression tab no longer stops the script; install.packages() installs every package
 #########################################PRE-STEP##################################################################
 'Ensure the following packages are installed on your local machine. This only needs to 
 occur once'
-install.packages("tidyverse", "svDialogs", "readr", "MMWRweek","lubridate", "readxl","plyr","dplyr", "sqldf")
+install.packages(c("tidyverse", "svDialogs", "readr", "MMWRweek","lubridate", "readxl","plyr","dplyr", "sqldf"))
 #######################################Start Here##################################################################
 #To un/comment out, highlight selected code sections and then: ctrl+Shift+c
 #### Open R Libraries ####
@@ -50,6 +51,32 @@ if (grepl("\\.csv$", input.filepath, ignore.case = TRUE)) {
   jx <- tolower(default$Input[
       default$USDTField=="reporting_jurisdiction"
         ])
+  # Suppression rules (V6.1). Give the columns fixed types so an empty Suppression tab still works,
+  # and keep the strictest threshold if a disease is listed more than once for the same geo_unit.
+  Suppression <- data.frame(
+      Disease = tolower(trimws(as.character(Suppression$Disease))),
+      geo_unit = tolower(trimws(as.character(Suppression$geo_unit))),
+      suppress_below = suppressWarnings(as.numeric(Suppression$count)),
+      stringsAsFactors = FALSE)
+  Suppression <- Suppression[!is.na(Suppression$Disease) & !is.na(Suppression$suppress_below), ]
+  Suppression <- Suppression %>%
+    dplyr::group_by(Disease, geo_unit) %>%
+    dplyr::summarise(suppress_below = max(suppress_below), .groups = "drop") %>%
+    as.data.frame()
+}
+
+# County suppression (V6.1): for each disease, county rows with a count below the Suppression tab
+# threshold get geo_name = "unspecified", then rows are re-totaled so each county/unspecified row is unique.
+# dplyr:: is written out because plyr (loaded after dplyr) masks mutate() and summarise().
+suppress_counties <- function(county_dat) {
+  county_dat %>%
+    dplyr::left_join(Suppression, by = c("disease_name" = "Disease", "geo_unit" = "geo_unit")) %>%
+    dplyr::mutate(geo_name = ifelse(!is.na(suppress_below) & count < suppress_below,
+                                    "unspecified", geo_name)) %>%
+    dplyr::select(-suppress_below) %>%
+    dplyr::group_by(dplyr::across(-count)) %>%
+    dplyr::summarise(count = sum(count), .groups = "drop") %>%
+    as.data.frame()
 }
 # 2. Modify field names to standard USDT names
 name_map<- match(names(df), Variables$EDSS_name)
@@ -162,6 +189,8 @@ if(any(df$disease_name=="measles", na.rm = TRUE)){
   WHERE 1=1
   GROUP BY report_period_start,report_period_end, disease_name,state, geo_name, confirmation_status"
   measles_dat_weekly <-sqldf(group_string) 
+  #County suppression
+  measles_dat_weekly <- suppress_counties(measles_dat_weekly)
   
   #Create age group totals
   {group_string <-"SELECT report_period_start,report_period_end,  date_type
@@ -192,6 +221,8 @@ if(any(df$disease_name=="pertussis", na.rm = TRUE)){
   WHERE 1=1
   GROUP BY report_period_start,report_period_end, disease_name,state, geo_name, confirmation_status"
   pertussis_dat_weekly <-sqldf(group_string) 
+  #County suppression
+  pertussis_dat_weekly <- suppress_counties(pertussis_dat_weekly)
   
   #Create age group totals
   group_string <-"SELECT report_period_start,report_period_end, date_type
@@ -224,28 +255,7 @@ if(any(df$disease_name=="meningococcus", na.rm = TRUE)){
   meningococcus_dat_weekly <-sqldf(group_string) 
     
   #County Suppression
-    meningococcus_dat_weekly <- meningococcus_dat_weekly %>%
-      left_join(
-        Suppression, 
-        by = c("disease_name" = "Disease",
-               "geo_unit"= "geo_unit"
-        )
-      ) %>%
-      mutate(
-        geo_name = case_when(
-          count.x < count.y ~ "unspecified",
-          TRUE ~ geo_name
-        )
-      ) %>%
-      select(-count.y)  
-    colnames(meningococcus_dat_weekly) [14] <- "count"
-    group_string <-"SELECT report_period_start,report_period_end,  date_type
-  , time_unit, disease_name, reporting_jurisdiction,state, geo_unit,  geo_name, age_group
-  , disease_subtype, confirmation_status, outcome, sum(count) AS count
-  FROM meningococcus_dat_weekly
-  WHERE 1=1
-  GROUP BY report_period_start,report_period_end, disease_name,state, geo_unit, geo_name,age_group, disease_subtype, confirmation_status"
-    meningococcus_dat_weekly<-sqldf(group_string) 
+    meningococcus_dat_weekly <- suppress_counties(meningococcus_dat_weekly)
   
   #Create age group totals
   group_string <-"SELECT report_period_start,report_period_end, date_type
@@ -297,6 +307,8 @@ if(any(df$disease_name=="pediatric flu mortality", na.rm = TRUE)){
   WHERE 1=1
   GROUP BY report_period_start,report_period_end, disease_name,state, geo_name, confirmation_status"
     ped_flu_dat_weekly <-sqldf(group_string)
+    #County suppression
+    ped_flu_dat_weekly <- suppress_counties(ped_flu_dat_weekly)
   
     #Create age group totals
     group_string <-"SELECT report_period_start,report_period_end, date_type
@@ -327,6 +339,8 @@ if(any(df$disease_name=="varicella", na.rm = TRUE)){
   WHERE 1=1
   GROUP BY report_period_start,report_period_end, disease_name,state, geo_name, confirmation_status"
     varicella_dat_weekly <-sqldf(group_string)
+    #County suppression
+    varicella_dat_weekly <- suppress_counties(varicella_dat_weekly)
   
     #Create age group totals
     group_string <-"SELECT report_period_start,report_period_end, date_type
@@ -357,6 +371,8 @@ if(any(df$disease_name=="mpox", na.rm = TRUE)){
   WHERE 1=1
   GROUP BY report_period_start,report_period_end, disease_name,state, geo_name, confirmation_status"
     mpox_dat_weekly <-sqldf(group_string)
+    #County suppression
+    mpox_dat_weekly <- suppress_counties(mpox_dat_weekly)
   
     #Create age group totals
     group_string <-"SELECT report_period_start,report_period_end, date_type
@@ -387,6 +403,8 @@ if(any(df$disease_name=="mumps", na.rm = TRUE)){
   WHERE 1=1
   GROUP BY report_period_start,report_period_end, disease_name,state, geo_name, confirmation_status"
    mumps_dat_weekly <-sqldf(group_string)
+   #County suppression
+   mumps_dat_weekly <- suppress_counties(mumps_dat_weekly)
   
     #Create age group totals
     group_string <-"SELECT report_period_start,report_period_end, date_type
@@ -417,6 +435,8 @@ if(any(df$disease_name=="hepatitis a", na.rm = TRUE)){
   WHERE 1=1
   GROUP BY report_period_start,report_period_end, disease_name,state, geo_name, confirmation_status"
     HAV_dat_weekly <-sqldf(group_string)
+    #County suppression
+    HAV_dat_weekly <- suppress_counties(HAV_dat_weekly)
   
     #Create age group totals
     group_string <-"SELECT report_period_start,report_period_end, date_type
@@ -447,6 +467,8 @@ if(any(df$disease_name=="hepatitis a", na.rm = TRUE)){
   WHERE 1=1
   GROUP BY report_period_start,report_period_end, disease_name,state, geo_name, confirmation_status"
     HBV_dat_weekly <-sqldf(group_string)
+    #County suppression
+    HBV_dat_weekly <- suppress_counties(HBV_dat_weekly)
   
     #Create age group totals
     group_string <-"SELECT report_period_start,report_period_end, date_type
@@ -477,6 +499,8 @@ if(any(df$disease_name=="perinatal hepatitis b", na.rm = TRUE)){
   WHERE 1=1
   GROUP BY report_period_start,report_period_end, disease_name,state, geo_name, confirmation_status"
     HBV_peri_dat_weekly <-sqldf(group_string)
+    #County suppression
+    HBV_peri_dat_weekly <- suppress_counties(HBV_peri_dat_weekly)
   
     #Create age group totals
     group_string <-"SELECT report_period_start,report_period_end, date_type
