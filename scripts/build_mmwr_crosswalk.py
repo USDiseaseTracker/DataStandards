@@ -66,6 +66,8 @@ def main():
                    help='compare with --out instead of writing; exit 1 on any difference')
     args = p.parse_args()
 
+    if args.years[0] > args.years[1]:
+        p.error('FIRST must be less than or equal to LAST')
     rows = build_rows(*args.years)
 
     if args.out.exists():
