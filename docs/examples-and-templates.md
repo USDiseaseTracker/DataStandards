@@ -153,6 +153,34 @@ Rscript scripts/build_mmwr_crosswalk.R --check
 
 In an R session, `source("scripts/build_mmwr_crosswalk.R")` defines `build_mmwr_crosswalk(first_year, last_year)`, which returns the crosswalk as a data frame without writing a file.
 
+#### Converting dates and weeks to MMWR month in R
+
+[`scripts/mmwr_month_functions.R`](https://github.com/USDiseaseTracker/DataStandards/blob/main/scripts/mmwr_month_functions.R) has base-R functions that apply the same rules to your own data. You don't need the CSV to use them. All of them are vectorized:
+
+```r
+source("https://raw.githubusercontent.com/USDiseaseTracker/DataStandards/main/scripts/mmwr_month_functions.R")
+
+date_to_mmwr_month("2025-05-01")          # "April"
+mmwr_week_to_month(18, 2025)              # "April"
+date_to_mmwr(c("2025-05-01", "2025-05-04"))
+#>   mmwr_year mmwr_week mmwr_month
+#> 1      2025        18      April
+#> 2      2025        19        May
+mmwr_month_period(2025, "April")          # weeks 14-18, 2025-03-30 to 2025-05-03
+```
+
+| Function | Returns |
+|---|---|
+| `date_to_mmwr_month(date)` | MMWR month of each date (the month of the MMWR week the date falls in) |
+| `mmwr_week_to_month(week, year)` | MMWR month of each MMWR week |
+| `date_to_mmwr_week(date)` | Data frame of `mmwr_year`, `mmwr_week` |
+| `date_to_mmwr(date)` | Data frame of `mmwr_year`, `mmwr_week`, `mmwr_month` |
+| `mmwr_week_dates(week, year)` | Start (Sunday) and end (Saturday) of each MMWR week |
+| `mmwr_month_period(year, month)` | First and last week, number of weeks, and start/end dates of an MMWR month, for `report_period_start` / `report_period_end` |
+| `mmwr_week1_start(year)`, `mmwr_weeks_in_year(year)` | Start of week 1; 52 or 53 |
+
+Month labels default to the USDT values (`"Sept"`, `"March"`, ...). Pass `labels = "full"`, `"abb"` or `"number"` for other forms. A date's MMWR month can differ from its calendar month near month boundaries. For example, Saturday 2025-05-03 is in MMWR week 18, so its MMWR month is April.
+
 Sources: [CDC MMWR week log 2025-2026](https://ndc.services.cdc.gov/wp-content/uploads/MMWR-Week-Log-2025-2026.pdf); CDC NNDSS MMWR week definitions.
 
 

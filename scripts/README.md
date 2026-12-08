@@ -166,6 +166,20 @@ If you change the rule, change both scripts and confirm they still give identica
 
 The USDiseaseTracker-Data repository keeps its own copy at `metadata/MMWR_week_to_month_crosswalk.csv`, which the site uses. Keep that copy in sync with this file (it currently covers 2025-2026 only).
 
+## mmwr_month_functions.R
+
+Base-R helper functions to `source()` into your own R code. They convert a calendar date, or an MMWR week and year, to an MMWR week, MMWR month, or the date range of an MMWR month. They use the same rules as the crosswalk and don't read the CSV.
+
+```r
+source("scripts/mmwr_month_functions.R")
+date_to_mmwr_month(c("2025-04-30", "2025-05-04"))  # "April" "May"
+mmwr_week_to_month(18, 2025)                       # "April"
+date_to_mmwr(cases$onset_date)                     # mmwr_year, mmwr_week, mmwr_month
+mmwr_month_period(2025, "April")                   # weeks 14-18, 2025-03-30 to 2025-05-03
+```
+
+See the "MMWR Week Crosswalk" section of `docs/examples-and-templates.md` for the full list of functions. Week and year results match the CDC-based `MMWRweek` package for every day from 1990 to 2060.
+
 ## Automated Data Standards Updates
 
 The repository uses GitHub Actions to automatically keep the data standards tool synchronized with validation schemas:
