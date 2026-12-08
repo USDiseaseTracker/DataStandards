@@ -16,7 +16,7 @@ The R code takes an input file, modifies field names, cleans the data, and expor
    a. RStudio Basics can be found here:
    3. Open up USDT_File_cleaning.R
     <br>
-##### 1. Open up the Metadata file
+##### 1. Open the Metadata file
  - **Variable tab:** Fill in the column, EDSS_name, with the column header that best aligns from the PHA's input file. If you do not have an input column that matches, leave the EDSS_name cell blank. EXCEPTION: 'Episode date' is not a USDT variable. However, if your jursidiction includes only one date field that then needs to be translated to MMWR start and end dates, place the column header for the date field here in the EDSS_name column.
   - **disease_name tab:** Fill in the column, EDSS_name with the disease names that will be a part of your USDT file submission that best aligns from the PHA's input file. If you do not have an input column that matches, leave the EDSS_name column blank. If new conditions are added, copy over the the exact acceptable text for the disease and confirmation status as new rows.
   - **Suppression tab:** to add suppression, fill in the columns as followed:
@@ -30,7 +30,7 @@ The R code takes an input file, modifies field names, cleans the data, and expor
    [RStudio](https://posit.co/downloads) :
    Check with your agency if this is available through a localized software center
 
-##### 3. Open up USDT_File_Cleaning.R
+##### 3. Open USDT_File_Cleaning.R
 
    Once RStudio is installed, open up the file and run the first line of code "install.packages("tidyverse", "svDialogs", "readr", "MMWRweek","lubridate", "readxl","plyr","dplyr", "sqldf")" This will install all required libraries that will allow the R code to run appropriately.
 
